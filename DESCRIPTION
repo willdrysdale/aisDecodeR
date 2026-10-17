@@ -3,7 +3,7 @@ Title: Decode AIS Sentences
 Version: 0.0.0.9000
 Authors@R: 
     person("Will", "Drysdale", , "will.drysdale@york.ac.uk", role = c("aut", "cre"))
-Description: Decode AIS Sentences
+Description: Decode AIS Sentences.
 License: GPL (>= 3)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
