@@ -1,11 +1,26 @@
+#' Field Conversions
+#'
+#' Convert different the bits from a field to a usable format based on type.
+#'
+#' @param bits binary bits of field as numeric vector
+#' @param scale integer is divided by 10^scale to convert to float
+#' @name fields
+NULL
+#> NULL
 
-
+#' @rdname fields
 field_unsigned = function(bits){
 
   sum(bits*rev(2^(0:(length(bits)-1))))
 
 }
 
+#' @rdname fields
+field_unsigned_with_scale = function(bits, scale){
+  field_unsigned(bits)/(10^scale)
+}
+
+#' @rdname fields
 field_signed = function(bits){
 
   key = rev(2^(0:(length(bits)-1)))
@@ -14,18 +29,17 @@ field_signed = function(bits){
 
 }
 
+#' @rdname fields
 field_signed_with_scale = function(bits, scale){
   field_signed(bits)/(10^scale)
 }
 
-field_unsigned_with_scale = function(bits, scale){
-  field_unsigned(bits)/(10^scale)
-}
-
+#' @rdname fields
 field_latlon = function(bits){
   field_signed_with_scale(bits, 4)/60
 }
 
+#' @rdname fields
 field_string = function(bits){
 
   charRef =   c(
@@ -50,6 +64,7 @@ field_string = function(bits){
   stringr::str_trim(string,side = "both")
 }
 
+#' @rdname fields
 field_mmsi = function(bits){
   # need to pad to 9 digits to retain leading zeros
   stringr::str_pad(field_unsigned(bits), 9, side = "left", pad = "0")

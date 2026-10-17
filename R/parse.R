@@ -1,3 +1,30 @@
+#' Parse Message Bits
+#'
+#' Given a the AIS payload as a vector of numeric bits, pass it to
+#' the specific \code{parse_type*()} function. These parse_type functions
+#' select the relevant bits for each message of a field and pass them to the
+#' relevant field conversion function.
+#'
+#' Currently supports types:
+#' \itemize{
+#'   \item 1, 2, 3: Position Report Class A
+#'   \item 4: Base station Report
+#'   \item 11: Response to UTC inquiry
+#'   \item 18: Standard Position Report Class B
+#'   \item 19: Extended Position Report Class B
+#'   \item 21: Aid-to-Navigation Report
+#'   \item 24: Static Data Report
+#'   \item 27: Long Range AIS Broadcast
+#'
+#' }
+#'
+#' @param messageBits the whole payload as bits in a numeric vector
+#'
+#' @returns a list containing a list of the decoded message
+#'          if the message is of an unsupported type, a list is returned
+#'          containing just the message type. If the type is unrecognised,
+#'          the type is listed as -1
+
 parse_message_bits = function(messageBits){
 
   type = field_unsigned(messageBits[1:6])
@@ -106,11 +133,11 @@ parse_type9 = function(messageBits){
   list(type = field_unsigned(messageBits[1:6]))
 }
 
-parse_type10 = parse_type4
-
-parse_type11 = function(messageBits){
+parse_type10 = function(messageBits){
   list(type = field_unsigned(messageBits[1:6]))
 }
+
+parse_type11 = parse_type4
 
 parse_type12 = function(messageBits){
   list(type = field_unsigned(messageBits[1:6]))
