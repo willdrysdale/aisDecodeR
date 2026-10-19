@@ -1,6 +1,10 @@
 #' Field Conversions
 #'
 #' Convert different the bits from a field to a usable format based on type.
+#' Most of these are simple conversions: signed or unsigned integers, their
+#' scaled versions and strings. However, fields that require extra attention have
+#' dedicated functions: mmsi, navigationStatus... which require more explicit
+#' handling.
 #'
 #' @param bits binary bits of field as numeric vector
 #' @param scale integer is divided by 10^scale to convert to float
@@ -68,5 +72,29 @@ field_string = function(bits){
 field_mmsi = function(bits){
   # need to pad to 9 digits to retain leading zeros
   stringr::str_pad(field_unsigned(bits), 9, side = "left", pad = "0")
+
+}
+
+#' @rdname fields
+field_navigationStatus = function(bits){
+
+  navigationStatusRef = c(
+    "Under way using engine", "At anchor", "Not under command", "Restricted manoeuverability",
+    "Constrained by her draught", "Moored", "Aground", "Engaged in fishing",
+    "Under way sailing", "Reserved", "Reserved", "Power-driven vessel towing astern",
+    "Power-driven vessel pushing ahead or towing alongside", "Reserved", "AIS-SART Active", "Undefined"
+  )
+
+  navigationStatusRef[field_unsigned(bits)+1]
+}
+
+#' @rdname fields
+field_rateOfTurn = function(bits){
+  val = field_signed_with_scale(bits, 3)
+  if(val < 0){
+    coeff = -1
+  }
+
+  ((val/4.733)^2)*coeff
 
 }
