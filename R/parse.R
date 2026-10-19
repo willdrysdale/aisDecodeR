@@ -304,6 +304,9 @@ parse_type24 = function(messageBits){
 
     }
   }
+
+  payload
+
 }
 
 parse_type25 = function(messageBits){
