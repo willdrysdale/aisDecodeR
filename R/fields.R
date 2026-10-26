@@ -93,6 +93,8 @@ field_rateOfTurn = function(bits){
   val = field_signed_with_scale(bits, 3)
   if(val < 0){
     coeff = -1
+  }else{
+    coeff = 1
   }
 
   ((val/4.733)^2)*coeff
