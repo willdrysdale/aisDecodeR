@@ -18,9 +18,11 @@
 #' }
 #'
 #' @param aisSentence an individual or vector of AIS sentences
+#' @param date optional vector of timestamp(s)
 #'
-#' @returns a tibble with three columns:
+#' @returns a tibble with three/four columns:
 #'           \itemize{
+#'            \item date: if supplied
 #'            \item messageBits: a list column containing the binary structure
 #'                  of the payload
 #'            \item payload: a list column containing a list of the decoded message
@@ -35,16 +37,16 @@
 #' @export
 #'
 
-decode_ais_sentence = function(aisSentence){
+decode_ais_sentence = function(aisSentence, date = NULL){
 
-  aisData = tibble::tibble(aisSentence = stringr::str_sub(aisSentence, 2, nchar(aisSentence))) |> # remove leading character (! or $) as checksum is not calculated on this
+  aisData = tibble::tibble(aisSentence = stringr::str_sub(aisSentence, 2, nchar(aisSentence)), date = date) |> # remove leading character (! or $) as checksum is not calculated on this
     tidyr::separate_wider_delim(aisSentence, names = c("aisSentence", "checksumProvided"), delim = "*") |> # split off the checksum
     dplyr::rowwise() |>
     dplyr::mutate(
       checksumCalculated = as.character(Reduce(xor, charToRaw(aisSentence))),
       checksumMatch = toupper(.data$checksumProvided) == toupper(.data$checksumCalculated)) |>
     dplyr::filter(.data$checksumMatch) |> # drop messages where checksum does not match
-    dplyr::select(aisSentence) |>
+    dplyr::select(tidyselect::any_of(c("date", "aisSentence"))) |>
     tidyr::separate_wider_delim(aisSentence, names = c("packet","totalFragments", "fragmentID", "multiSequenceID", "radioChannel", "payload", "fillBits"), delim = ",") |> # split out fields
     dplyr::mutate(
       dplyr::across(
@@ -58,7 +60,8 @@ decode_ais_sentence = function(aisSentence){
     dplyr::mutate(
       payload = list(parse_message_bits(.data$messageBits)), # decode payload
       type = .data$payload$type
-    )
+    ) |>
+    dplyr::ungroup()
 
   aisData
 }
@@ -116,7 +119,7 @@ group_multiSequenceID = function(aisData){
 
   # if there are no multi-sequence messages, just pass the bits back
   if(nrow(dfMulti) == 0){
-    return(dplyr::select(aisData, "messageBits"))
+    return(dplyr::select(aisData, tidyselect::any_of(c("date","messageBits"))))
   }
 
   # Otherwise, use RLE to get a unique group ID for each set of multi-sequence message fragments
@@ -138,20 +141,33 @@ group_multiSequenceID = function(aisData){
     dplyr::mutate(originalIdx = dfMulti$originalIdx) |>
     dplyr::select("multiSequenceUID", "originalIdx")
 
-  dfMulti |>
+  step1 = dfMulti |>
     dplyr::left_join(
       groupIdx,
       by = "originalIdx"
     ) |>
-    dplyr::group_by(.data$multiSequenceUID) |>
-    dplyr::summarise(
-      originalIdx = min(.data$originalIdx),
-      messageBits = list(purrr::flatten_int(.data$messageBits)) # combine bits of fragments
-    ) |>
+    dplyr::group_by(.data$multiSequenceUID)
+
+  if("date" %in% names(step1)){
+    step2 = step1 |>
+      dplyr::summarise(
+        date = min(.data$date),
+        originalIdx = min(.data$originalIdx),
+        messageBits = list(purrr::flatten_int(.data$messageBits)) # combine bits of fragments
+      )
+  }else{
+    step2 = step1 |>
+      dplyr::summarise(
+        originalIdx = min(.data$originalIdx),
+        messageBits = list(purrr::flatten_int(.data$messageBits)) # combine bits of fragments
+      )
+  }
+
+  step2 |>
     dplyr::select(-"multiSequenceUID") |>
     dplyr::bind_rows(
       dplyr::filter(df, !.data$multiFlag) |> # rejoin single fragment messages and restore original order
-        dplyr::select("originalIdx", "messageBits")
+        dplyr::select(tidyselect::any_of(c("date", "originalIdx", "messageBits")))
     ) |>
     dplyr::arrange(.data$originalIdx) |>
     dplyr::select(-"originalIdx")

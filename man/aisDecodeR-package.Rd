@@ -6,7 +6,7 @@
 \alias{aisDecodeR-package}
 \title{aisDecodeR: Decode AIS Sentences}
 \description{
-Decode AIS Sentences
+Decode AIS Sentences.
 }
 \author{
 \strong{Maintainer}: Will Drysdale \email{will.drysdale@york.ac.uk}

@@ -4,14 +4,17 @@
 \alias{decode_ais_sentence}
 \title{Decode AIS Sentence}
 \usage{
-decode_ais_sentence(aisSentence)
+decode_ais_sentence(aisSentence, date = NULL)
 }
 \arguments{
 \item{aisSentence}{an individual or vector of AIS sentences}
+
+\item{date}{optional vector of timestamp(s)}
 }
 \value{
-a tibble with three columns:
+a tibble with three/four columns:
 \itemize{
+\item date: if supplied
 \item messageBits: a list column containing the binary structure
 of the payload
 \item payload: a list column containing a list of the decoded message

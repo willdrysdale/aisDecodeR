@@ -9,6 +9,8 @@
 \alias{field_latlon}
 \alias{field_string}
 \alias{field_mmsi}
+\alias{field_navigationStatus}
+\alias{field_rateOfTurn}
 \title{Field Conversions}
 \usage{
 field_unsigned(bits)
@@ -24,6 +26,10 @@ field_latlon(bits)
 field_string(bits)
 
 field_mmsi(bits)
+
+field_navigationStatus(bits)
+
+field_rateOfTurn(bits)
 }
 \arguments{
 \item{bits}{binary bits of field as numeric vector}
@@ -32,4 +38,8 @@ field_mmsi(bits)
 }
 \description{
 Convert different the bits from a field to a usable format based on type.
+Most of these are simple conversions: signed or unsigned integers, their
+scaled versions and strings. However, fields that require extra attention have
+dedicated functions: mmsi, navigationStatus... which require more explicit
+handling.
 }
